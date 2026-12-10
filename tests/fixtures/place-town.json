@@ -1,0 +1,65 @@
+{
+ "latitude": 69.65,
+ "lookupSource": "coordinates",
+ "longitude": 18.96,
+ "localityLanguageRequested": "en",
+ "continent": "Europe",
+ "continentCode": "EU",
+ "countryName": "Norway",
+ "countryCode": "NO",
+ "principalSubdivision": "Tromssan ja Finmarkun",
+ "principalSubdivisionCode": "NO-54",
+ "city": "Tromso",
+ "locality": "Tromso",
+ "postcode": "9008",
+ "plusCode": "9FXWMX26+22",
+ "localityInfo": {
+  "administrative": [
+   {
+    "name": "Norway",
+    "description": "country in Northern Europe",
+    "isoName": "Norway",
+    "order": 7,
+    "adminLevel": 2,
+    "isoCode": "NO",
+    "wikidataId": "Q20",
+    "geonameId": 3144096
+   },
+   {
+    "name": "Northern Norway",
+    "description": "region of Norway",
+    "order": 9,
+    "adminLevel": 3,
+    "wikidataId": "Q214041"
+   }
+  ],
+  "informative": [
+   {
+    "name": "Europe",
+    "description": "terrestrial continent located in north-western Eurasia",
+    "isoName": "Europe",
+    "order": 1,
+    "isoCode": "EU",
+    "wikidataId": "Q46",
+    "geonameId": 6255148
+   },
+   {
+    "name": "Norwegian Sea",
+    "description": "marginal sea in the North Atlantic Ocean",
+    "order": 2,
+    "wikidataId": "Q47545",
+    "geonameId": 2960847
+   },
+   {
+    "name": "Europe/Oslo",
+    "description": "time zone",
+    "order": 3
+   },
+   {
+    "name": "9008",
+    "description": "postal code",
+    "order": 4
+   }
+  ]
+ }
+}

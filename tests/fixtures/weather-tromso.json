@@ -1,0 +1,15 @@
+{
+ "latitude": 69.638565,
+ "longitude": 18.967834,
+ "utc_offset_seconds": 3600,
+ "timezone": "Europe/Oslo",
+ "current_units": {
+  "wind_speed_10m": "km/h"
+ },
+ "current": {
+  "time": "2026-12-10T08:00",
+  "temperature_2m": -1.4,
+  "weather_code": 3,
+  "wind_speed_10m": 15.5
+ }
+}

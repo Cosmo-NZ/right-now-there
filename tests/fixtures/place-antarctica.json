@@ -1,0 +1,51 @@
+{
+ "latitude": -80,
+ "lookupSource": "coordinates",
+ "longitude": 0,
+ "localityLanguageRequested": "en",
+ "continent": "",
+ "continentCode": "",
+ "countryName": "Antarctica",
+ "countryCode": "AQ",
+ "principalSubdivision": "",
+ "principalSubdivisionCode": "",
+ "city": "",
+ "locality": "New Swabia",
+ "postcode": "",
+ "plusCode": "2FG22222+22",
+ "localityInfo": {
+  "administrative": [],
+  "informative": [
+   {
+    "name": "Antarctic Plateau",
+    "description": "area of central Antarctica",
+    "order": 1,
+    "wikidataId": "Q1001294",
+    "geonameId": 6636278
+   },
+   {
+    "name": "East Antarctica",
+    "description": "part of Antarctica that lies within the Eastern Hemisphere",
+    "order": 2,
+    "wikidataId": "Q866405",
+    "geonameId": 6632511
+   },
+   {
+    "name": "Queen Maud Land",
+    "description": "Norway's territorial claim in Antarctica",
+    "order": 3,
+    "wikidataId": "Q189999",
+    "geonameId": 6623778
+   },
+   {
+    "name": "Antarctica",
+    "description": "terrestrial continent in the Southern Hemisphere",
+    "isoName": "Antarctica",
+    "order": 4,
+    "isoCode": "AQ",
+    "wikidataId": "Q51",
+    "geonameId": 6255152
+   }
+  ]
+ }
+}
