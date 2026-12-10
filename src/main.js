@@ -6,7 +6,7 @@ import { fetchWeather } from './api/weather.js';
 import { fetchPlace } from './api/place.js';
 import { fetchLandmarks } from './api/landmarks.js';
 import { fetchHolidays } from './api/holidays.js';
-import { renderFeel, renderFacts, renderNearby, renderHolidays, initSheet } from './panel.js';
+import { renderFeel, renderFacts, renderNearby, renderHolidays, initSheet, highlightNearby, formatDistance } from './panel.js';
 import { pickSurpriseSpot, loadPlaces } from './random.js';
 import { createSpotController } from './spot.js';
 
@@ -29,7 +29,12 @@ let currentSpot = null;
 // A pick acts on the exact point, then records it in the address bar. The link keeps
 // 2 decimals (~1 km), so when zoomed in, many clicks round to the current hash and
 // would never fire hashchange if the hash drove the update.
-const globe = createGlobe($('globe'), (spot) => goTo(spot));
+// Hovering a place (its map dot or its list entry) highlights both.
+function highlightPlace(index) {
+  globe.highlightLandmark(index);
+  highlightNearby($('nearby'), index);
+}
+const globe = createGlobe($('globe'), (spot) => goTo(spot), (i) => highlightPlace(i));
 
 initSheet(panel);
 
@@ -43,7 +48,8 @@ const controller = createSpotController({
     facts: (weather, sun, u, now) => renderFacts(facts, weather, sun, u, now),
     nearby: (landmarks) => {
       renderNearby($('nearby'), landmarks);
-      globe.setLandmarks(Array.isArray(landmarks) ? landmarks : []);
+      const list = Array.isArray(landmarks) ? landmarks : [];
+      globe.setLandmarks(list.map((lm) => ({ ...lm, label: `${lm.title} · ${formatDistance(lm.distanceM)}` })));
     },
     holidays: (h, countryName) => renderHolidays($('holidays'), h, countryName),
   },
@@ -98,8 +104,8 @@ const nearbyIndex = (e) => {
   const li = e.target.closest?.('li[data-index]');
   return li ? Number(li.dataset.index) : null;
 };
-for (const type of ['mouseover', 'focusin']) $('nearby').addEventListener(type, (e) => globe.highlightLandmark(nearbyIndex(e)));
-for (const type of ['mouseleave', 'focusout']) $('nearby').addEventListener(type, () => globe.highlightLandmark(null));
+for (const type of ['mouseover', 'focusin']) $('nearby').addEventListener(type, (e) => highlightPlace(nearbyIndex(e)));
+for (const type of ['mouseleave', 'focusout']) $('nearby').addEventListener(type, () => highlightPlace(null));
 
 $('surprise').addEventListener('click', surprise);
 window.addEventListener('hashchange', sync);

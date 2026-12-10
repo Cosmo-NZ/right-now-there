@@ -1,5 +1,5 @@
 import { test, expect, beforeEach } from 'vitest';
-import { renderFeel, renderFacts, renderNearby, renderHolidays, formatLocalTime, initSheet } from '../src/panel.js';
+import { renderFeel, renderFacts, renderNearby, renderHolidays, formatLocalTime, initSheet, highlightNearby, formatDistance } from '../src/panel.js';
 
 let el;
 beforeEach(() => {
@@ -194,4 +194,17 @@ test('nearby items are numbered to match their map dots', () => {
   expect(items[0].dataset.index).toBe('0');
   expect(items[0].querySelector('.dot-num').textContent).toBe('1');
   expect(items[1].querySelector('.dot-num')).toBeNull(); // no position, no dot
+});
+
+test('highlightNearby marks one list item', () => {
+  renderNearby(el, [
+    { title: 'A', distanceM: 100, extract: '', url: 'https://x/a', lat: 1, lng: 2 },
+    { title: 'B', distanceM: 200, extract: '', url: 'https://x/b', lat: 1, lng: 2 },
+  ]);
+  highlightNearby(el, 1);
+  const items = el.querySelectorAll('li');
+  expect([...items].map((li) => li.classList.contains('active'))).toEqual([false, true]);
+  highlightNearby(el, null);
+  expect(el.querySelectorAll('li.active').length).toBe(0);
+  expect(formatDistance(2040)).toBe('2.0 km');
 });

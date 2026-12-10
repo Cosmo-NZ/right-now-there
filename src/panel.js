@@ -106,7 +106,7 @@ export function renderFacts(el, weather, sun, unit, now) {
   }
 }
 
-function formatDistance(m) {
+export function formatDistance(m) {
   const rounded = Math.round(m);
   return rounded < 1000 ? `${rounded} m` : `${(rounded / 1000).toFixed(1)} km`;
 }
@@ -135,6 +135,11 @@ export function renderNearby(el, landmarks) {
     list.append(item);
   });
   el.append(h('h2', 'Nearby'), list);
+}
+
+/** Highlights the Nearby list item whose map dot is hovered (null clears). */
+export function highlightNearby(el, index) {
+  for (const li of el.querySelectorAll('li[data-index]')) li.classList.toggle('active', Number(li.dataset.index) === index);
 }
 
 function friendlyDate(iso) {

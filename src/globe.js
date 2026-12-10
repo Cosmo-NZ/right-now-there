@@ -11,8 +11,9 @@ maplibregl.setWorkerUrl(workerUrl);
 /**
  * @param {HTMLElement} container
  * @param {(spot: Spot) => void} onPick
+ * @param {(index: number|null) => void} [onDotHover] a Nearby dot was hovered or tapped (null when left)
  */
-export function createGlobe(container, onPick) {
+export function createGlobe(container, onPick, onDotHover = () => {}) {
   const map = new maplibregl.Map({
     container,
     style: 'https://tiles.openfreemap.org/styles/liberty',
@@ -31,7 +32,10 @@ export function createGlobe(container, onPick) {
   const showDots = () => container.classList.toggle('dots-hidden', map.getZoom() < 10);
   map.on('zoom', showDots);
   showDots();
-  map.on('click', (e) => onPick({ lat: e.lngLat.lat, lng: wrapLng(e.lngLat.lng) }));
+  map.on('click', (e) => {
+    if (e.originalEvent?.target?.closest?.('.landmark-dot')) return; // dots are for looking, not picking
+    onPick({ lat: e.lngLat.lat, lng: wrapLng(e.lngLat.lng) });
+  });
 
   return {
     /**
@@ -46,16 +50,35 @@ export function createGlobe(container, onPick) {
     },
     /**
      * Small numbered dots for the Nearby places (replacing any earlier ones).
-     * @param {{title:string, lat?:number, lng?:number}[]} landmarks
+     * @param {{label:string, lat?:number, lng?:number}[]} landmarks
      */
     setLandmarks(landmarks) {
       for (const d of dots) d?.remove();
       dots = landmarks.map((lm, i) => {
         if (lm.lat == null || lm.lng == null) return null;
+        // MapLibre positions the marker element with an inline transform, so the
+        // visible dot and its bubble live inside it and can be styled freely.
         const el = document.createElement('div');
         el.className = 'landmark-dot';
-        el.textContent = String(i + 1);
-        el.title = lm.title;
+        const num = document.createElement('span');
+        num.className = 'num';
+        num.textContent = String(i + 1);
+        const bubble = document.createElement('span');
+        bubble.className = 'bubble';
+        bubble.textContent = lm.label;
+        el.append(num, bubble);
+        el.addEventListener('mouseenter', () => onDotHover(i));
+        el.addEventListener('mouseleave', () => onDotHover(null));
+        // A dot is for looking, not picking: keep presses away from the map so it
+        // doesn't treat them as a click (re-centre) or the start of a drag.
+        for (const type of ['mousedown', 'mouseup', 'dblclick', 'touchstart', 'touchend', 'pointerdown', 'pointerup']) {
+          el.addEventListener(type, (e) => e.stopPropagation());
+        }
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          // Touch screens have no hover, so a tap shows or hides the bubble instead.
+          if (!matchMedia('(hover: hover)').matches) onDotHover(el.classList.contains('active') ? null : i);
+        });
         return new maplibregl.Marker({ element: el }).setLngLat([lm.lng, lm.lat]).addTo(map);
       });
     },
