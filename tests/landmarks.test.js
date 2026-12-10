@@ -51,3 +51,34 @@ test('nothing anywhere', async () => {
   stubSeq({ query: { geosearch: [] } }, { results: { bindings: [] } });
   expect(await fetchLandmarks(spot)).toEqual([]);
 });
+
+test('skips articles sharing placeholder coordinates', async () => {
+  // Real case near Indi, India: many village articles carry the town's coordinates.
+  const at = (pageid, title, dist, lat, lon) => ({ pageid, title, dist, lat, lon });
+  const f = stubSeq(
+    { query: { geosearch: [
+      at(1, 'Indi, Karnataka', 461, 17.168, 75.967),
+      at(2, 'Atharga', 1199, 17.17, 75.96),
+      at(3, 'Agarkhed', 1199, 17.17, 75.96),
+      at(4, 'Hanjagi', 1199, 17.17, 75.96),
+      at(5, 'Real temple', 3000, 17.19, 75.99),
+    ] } },
+    { query: { pages: {
+      1: { pageid: 1, extract: 'Indi is a city.' },
+      5: { pageid: 5, extract: 'A temple.' },
+    } } },
+  );
+  const l = await fetchLandmarks(spot);
+  expect(l.map((x) => x.title)).toEqual(['Indi, Karnataka', 'Real temple']);
+  expect(f.mock.calls[1][0]).toContain('pageids=1%7C5');
+});
+
+test('two articles at one point are kept', async () => {
+  const at = (pageid, title, dist) => ({ pageid, title, dist, lat: 10, lon: 10 });
+  stubSeq(
+    { query: { geosearch: [at(1, 'Museum', 100), at(2, 'Museum building', 100)] } },
+    { query: { pages: {} } },
+  );
+  const l = await fetchLandmarks(spot);
+  expect(l.map((x) => x.title)).toEqual(['Museum', 'Museum building']);
+});

@@ -6,10 +6,20 @@ const MAX = 3;
 
 /** @typedef {{title:string, distanceM:number, extract:string, url:string}} Landmark */
 
+// Some articles (e.g. many Indian villages) carry their district town's coordinates as a
+// placeholder, so dozens share one exact point. Three or more at one point = placeholder.
+const PLACEHOLDER_MIN = 3;
+function withoutPlaceholders(hits) {
+  const key = (h) => (h.lat == null || h.lon == null ? null : `${h.lat},${h.lon}`);
+  const counts = new Map();
+  for (const h of hits) if (key(h)) counts.set(key(h), (counts.get(key(h)) ?? 0) + 1);
+  return hits.filter((h) => !key(h) || counts.get(key(h)) < PLACEHOLDER_MIN);
+}
+
 async function fromWikipedia({ lat, lng }) {
-  const geoUrl = `${WIKI}?action=query&list=geosearch&gscoord=${lat}%7C${lng}&gsradius=10000&gslimit=10&format=json&origin=*`;
-  const hits = ((await getJson(geoUrl))?.query?.geosearch ?? [])
-    .slice().sort((a, b) => a.dist - b.dist).slice(0, MAX);
+  const geoUrl = `${WIKI}?action=query&list=geosearch&gscoord=${lat}%7C${lng}&gsradius=10000&gslimit=20&format=json&origin=*`;
+  const hits = withoutPlaceholders((await getJson(geoUrl))?.query?.geosearch ?? [])
+    .sort((a, b) => a.dist - b.dist).slice(0, MAX);
   if (!hits.length) return [];
   const ids = hits.map((h) => h.pageid).join('%7C');
   const exUrl = `${WIKI}?action=query&prop=extracts&exintro=1&explaintext=1&exsentences=1&pageids=${ids}&format=json&origin=*`;
