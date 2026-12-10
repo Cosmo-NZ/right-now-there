@@ -117,8 +117,15 @@ export function renderNearby(el, landmarks) {
   if (landmarks instanceof Error) return el.append(h('h2', 'Nearby'), h('p', "Couldn't reach Wikipedia just now."));
   if (!landmarks.length) return el.append(h('h2', 'Nearby'), h('p', 'Nothing notable within 100 km. Just you and the weather.'));
   const list = h('ul', null, 'landmarks');
-  for (const lm of landmarks) {
+  landmarks.forEach((lm, i) => {
     const item = h('li');
+    item.dataset.index = String(i);
+    // Same number as this place's dot on the map (only places with a position get one).
+    if (lm.lat != null && lm.lng != null) {
+      const num = h('span', String(i + 1), 'dot-num');
+      num.setAttribute('aria-hidden', 'true');
+      item.append(num);
+    }
     const link = h('a', lm.title);
     link.href = lm.url;
     link.target = '_blank';
@@ -126,7 +133,7 @@ export function renderNearby(el, landmarks) {
     item.append(link, h('span', formatDistance(lm.distanceM), 'distance'));
     if (lm.extract) item.append(h('p', lm.extract, 'blurb'));
     list.append(item);
-  }
+  });
   el.append(h('h2', 'Nearby'), list);
 }
 

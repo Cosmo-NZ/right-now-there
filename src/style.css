@@ -116,6 +116,21 @@ html, body {
 .landmarks { list-style: none; margin: 0; padding: 0; }
 .landmarks li { margin-bottom: 0.75rem; }
 .landmarks .distance { margin-left: 0.5rem; color: var(--muted); font-size: 0.85rem; }
+.landmarks .dot-num {
+  display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; margin-right: 0.4rem;
+  border-radius: 50%; background: rgb(14 19 30); color: #fff; border: 1.5px solid var(--accent);
+  font-size: 0.7rem; font-weight: 700;
+  vertical-align: 0.1em;
+}
+.landmark-dot {
+  display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: rgb(14 19 30); color: #fff; font: 700 11px/1 system-ui, sans-serif;
+  border: 2px solid var(--accent); box-shadow: 0 1px 3px rgb(0 0 0 / 0.4); cursor: default;
+  transition: transform 0.15s;
+}
+.landmark-dot.active { transform: scale(1.5); z-index: 2; }
+.dots-hidden .landmark-dot:not(.active) { display: none; }
+@media (prefers-reduced-motion: reduce) { .landmark-dot { transition: none; } }
 .landmarks .blurb { color: var(--muted); font-size: 0.85rem; }
 
 .holiday .secondary { color: var(--muted); }

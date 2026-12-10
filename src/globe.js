@@ -25,6 +25,12 @@ export function createGlobe(container, onPick) {
 
   let marker = null;
   let center = null;
+  /** @type {(maplibregl.Marker|null)[]} */
+  let dots = [];
+  // At wide zooms the dots would just pile onto the pin; show them once zoomed in.
+  const showDots = () => container.classList.toggle('dots-hidden', map.getZoom() < 10);
+  map.on('zoom', showDots);
+  showDots();
   map.on('click', (e) => onPick({ lat: e.lngLat.lat, lng: wrapLng(e.lngLat.lng) }));
 
   return {
@@ -37,6 +43,25 @@ export function createGlobe(container, onPick) {
       if (!marker) marker = new maplibregl.Marker().setLngLat(center).addTo(map);
       else marker.setLngLat(center);
       map.flyTo({ center, zoom: Math.max(map.getZoom(), 5), speed: 0.8, padding: { bottom: bottomPx } });
+    },
+    /**
+     * Small numbered dots for the Nearby places (replacing any earlier ones).
+     * @param {{title:string, lat?:number, lng?:number}[]} landmarks
+     */
+    setLandmarks(landmarks) {
+      for (const d of dots) d?.remove();
+      dots = landmarks.map((lm, i) => {
+        if (lm.lat == null || lm.lng == null) return null;
+        const el = document.createElement('div');
+        el.className = 'landmark-dot';
+        el.textContent = String(i + 1);
+        el.title = lm.title;
+        return new maplibregl.Marker({ element: el }).setLngLat([lm.lng, lm.lat]).addTo(map);
+      });
+    },
+    /** Makes one dot stand out (null for none). */
+    highlightLandmark(index) {
+      dots.forEach((d, i) => d?.getElement().classList.toggle('active', i === index));
     },
     /** Keeps the picked spot centred in the uncovered part of the map when the sheet changes height. */
     setBottomPadding(bottomPx) {

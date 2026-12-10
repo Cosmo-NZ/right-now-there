@@ -41,7 +41,10 @@ const controller = createSpotController({
   render: {
     feel: (line, phase) => renderFeel($('feel'), line, phase),
     facts: (weather, sun, u, now) => renderFacts(facts, weather, sun, u, now),
-    nearby: (landmarks) => renderNearby($('nearby'), landmarks),
+    nearby: (landmarks) => {
+      renderNearby($('nearby'), landmarks);
+      globe.setLandmarks(Array.isArray(landmarks) ? landmarks : []);
+    },
     holidays: (h, countryName) => renderHolidays($('holidays'), h, countryName),
   },
   get places() { return places; },
@@ -89,6 +92,14 @@ facts.addEventListener('click', (e) => {
   try { localStorage.setItem('rnt-unit', unit); } catch { /* ignore */ }
   controller.rerender();
 });
+
+// Hovering or focusing a Nearby place highlights its dot on the map.
+const nearbyIndex = (e) => {
+  const li = e.target.closest?.('li[data-index]');
+  return li ? Number(li.dataset.index) : null;
+};
+for (const type of ['mouseover', 'focusin']) $('nearby').addEventListener(type, (e) => globe.highlightLandmark(nearbyIndex(e)));
+for (const type of ['mouseleave', 'focusout']) $('nearby').addEventListener(type, () => globe.highlightLandmark(null));
 
 $('surprise').addEventListener('click', surprise);
 window.addEventListener('hashchange', sync);

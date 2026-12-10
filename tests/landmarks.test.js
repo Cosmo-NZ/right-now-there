@@ -82,3 +82,24 @@ test('two articles at one point are kept', async () => {
   const l = await fetchLandmarks(spot);
   expect(l.map((x) => x.title)).toEqual(['Museum', 'Museum building']);
 });
+
+test('up to 5 landmarks, each with its position', async () => {
+  const hits = [1, 2, 3, 4, 5, 6].map((i) => ({ pageid: i, title: `P${i}`, dist: i * 100, lat: 10 + i / 100, lon: 20 + i / 100 }));
+  stubSeq({ query: { geosearch: hits } }, { query: { pages: {} } });
+  const l = await fetchLandmarks(spot);
+  expect(l.map((x) => x.title)).toEqual(['P1', 'P2', 'P3', 'P4', 'P5']);
+  expect(l[0]).toMatchObject({ lat: 10.01, lng: 20.01 });
+});
+
+test('wikidata landmarks carry their position', async () => {
+  const f = stubSeq({ query: { geosearch: [] } }, { results: { bindings: [{
+    item: { value: 'http://www.wikidata.org/entity/Q1' },
+    itemLabel: { value: 'Uluru' },
+    article: { value: 'https://en.wikipedia.org/wiki/Uluru' },
+    dist: { value: '12.5' },
+    loc: { value: 'Point(131.036 -25.345)' },
+  }] } });
+  const l = await fetchLandmarks({ lat: -25, lng: 131 });
+  expect(decodeURIComponent(f.mock.calls[1][0])).toContain('?loc');
+  expect(l[0]).toMatchObject({ title: 'Uluru', lat: -25.345, lng: 131.036 });
+});

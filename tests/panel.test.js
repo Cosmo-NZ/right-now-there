@@ -184,3 +184,14 @@ test('distances round before choosing the unit', () => {
   expect(el.textContent).toContain('1.0 km');
   expect(el.textContent).not.toContain('1000 m');
 });
+
+test('nearby items are numbered to match their map dots', () => {
+  renderNearby(el, [
+    { title: 'A', distanceM: 100, extract: '', url: 'https://x/a', lat: 1, lng: 2 },
+    { title: 'B', distanceM: 200, extract: '', url: 'https://x/b' },
+  ]);
+  const items = el.querySelectorAll('li');
+  expect(items[0].dataset.index).toBe('0');
+  expect(items[0].querySelector('.dot-num').textContent).toBe('1');
+  expect(items[1].querySelector('.dot-num')).toBeNull(); // no position, no dot
+});
