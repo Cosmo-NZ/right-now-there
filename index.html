@@ -9,13 +9,21 @@
     <div id="app">
       <div id="globe"></div>
       <aside id="panel">
+        <button class="sheet-handle" type="button" aria-label="Expand or collapse the panel"></button>
         <h1>Right Now, There</h1>
         <button id="surprise" type="button">Surprise me</button>
         <section id="feel"></section>
         <section id="facts"></section>
         <section id="nearby"></section>
         <section id="holidays"></section>
-        <footer>Map data &copy; OpenStreetMap contributors, tiles by OpenFreeMap</footer>
+        <footer>
+          Map data &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>,
+          tiles by <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a>.
+          Weather by <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>,
+          places from <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>,
+          holidays from <a href="https://date.nager.at" target="_blank" rel="noopener">Nager.Date</a>,
+          place names by <a href="https://www.bigdatacloud.com" target="_blank" rel="noopener">BigDataCloud</a>.
+        </footer>
       </aside>
     </div>
     <script type="module" src="/src/main.js"></script>
