@@ -13,4 +13,8 @@ test('every phase has 3+ variants', () => {
     expect(lines.size, phase).toBeGreaterThanOrEqual(3);
   }
 });
-test('every WMO code has a phrase', () => [0,1,2,3,45,48,51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86,95,96,99].forEach(c => expect(weatherPhrase(c)).not.toBe('')));
+test('every WMO code has a phrase', () => [0,1,2,3,45,48,51,53,55,56,57,61,63,65,66,67,71,73,75,77,80,81,82,85,86,95,96,99].forEach(c => { expect(weatherPhrase(c)).not.toBe(''); expect(weatherPhrase(c)).not.toBe('unsettled weather'); }));
+test('infinite nearest town distance is left out', () => {
+  const line = feelLine({phase:'night', placeLabel:'the South Pacific', isWater:true, weather:null, unit:'C', nearestTownKm:Infinity, nextSunrise:null, now:new Date()}, () => 0);
+  expect(line).not.toMatch(/Infinity|nearest town/);
+});

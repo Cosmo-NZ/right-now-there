@@ -68,7 +68,7 @@ export function feelLine(ctx, rng = Math.random) {
     parts.push("The sun won't set tonight.");
   }
 
-  if (isWater && nearestTownKm != null && nearestTownKm > 50) {
+  if (isWater && Number.isFinite(nearestTownKm) && nearestTownKm > 50) {
     parts.push(`The nearest town is about ${Math.round(nearestTownKm / 10) * 10} km away.`);
   }
 
