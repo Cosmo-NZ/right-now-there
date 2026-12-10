@@ -18,3 +18,15 @@ test('infinite nearest town distance is left out', () => {
   const line = feelLine({phase:'night', placeLabel:'the South Pacific', isWater:true, weather:null, unit:'C', nearestTownKm:Infinity, nextSunrise:null, now:new Date()}, () => 0);
   expect(line).not.toMatch(/Infinity|nearest town/);
 });
+
+test('a $ in the place label is kept literally', () => {
+  const line = feelLine({phase:'dawn', placeLabel:"Cap$& Town $1 $'", isWater:false, weather:null, unit:'C', nearestTownKm:0, nextSunrise:null, now:new Date()}, () => 0);
+  expect(line).toBe("Dawn in Cap$& Town $1 $'.");
+});
+test('polar night month uses the place time zone when given', () => {
+  // 2027-01-31T20:00Z is already 1 Feb in Auckland, still January in UTC.
+  const ctx = (weather) => ({phase:'polar-night', placeLabel:'X', isWater:false, weather, unit:'C', nearestTownKm:0, nextSunrise:new Date('2027-01-31T20:00:00Z'), now:new Date('2026-12-21')});
+  expect(feelLine(ctx(null), () => 0)).toMatch(/January/);
+  expect(feelLine(ctx({tempC:0,weatherCode:0,timezone:'Pacific/Auckland'}), () => 0)).toMatch(/February/);
+  expect(feelLine(ctx({tempC:0,weatherCode:0,timezone:'Mars/Olympus'}), () => 0)).toMatch(/January/);
+});

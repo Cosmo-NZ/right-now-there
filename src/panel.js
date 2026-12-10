@@ -73,7 +73,14 @@ function sunLine({ sunrise, sunset }, now) {
 export function renderFeel(el, line, phase) {
   reset(el, line == null);
   if (phase) document.body.dataset.phase = phase;
-  if (line != null) el.append(h('p', line, 'feel-line'));
+  if (line == null) {
+    // Holds the section's place so the feel line doesn't push the panel down when it arrives.
+    const placeholder = h('p', 'Looking…', 'feel-line');
+    placeholder.setAttribute('aria-hidden', 'true'); // keep the live region quiet until there is a real line
+    el.append(placeholder);
+  } else {
+    el.append(h('p', line, 'feel-line'));
+  }
 }
 
 export function renderFacts(el, weather, sun, unit, now) {
@@ -100,14 +107,15 @@ export function renderFacts(el, weather, sun, unit, now) {
 }
 
 function formatDistance(m) {
-  return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
+  const rounded = Math.round(m);
+  return rounded < 1000 ? `${rounded} m` : `${(rounded / 1000).toFixed(1)} km`;
 }
 
 export function renderNearby(el, landmarks) {
   reset(el, landmarks == null);
   if (landmarks == null) return el.append(h('h2', 'Nearby'), h('p', 'Looking around…'));
-  if (landmarks instanceof Error) return el.append(h('p', "Couldn't reach Wikipedia just now."));
-  if (!landmarks.length) return el.append(h('p', 'Nothing notable within 100 km. Just you and the weather.'));
+  if (landmarks instanceof Error) return el.append(h('h2', 'Nearby'), h('p', "Couldn't reach Wikipedia just now."));
+  if (!landmarks.length) return el.append(h('h2', 'Nearby'), h('p', 'Nothing notable within 100 km. Just you and the weather.'));
   const list = h('ul', null, 'landmarks');
   for (const lm of landmarks) {
     const item = h('li');
@@ -138,10 +146,10 @@ export function renderHolidays(el, hol, countryName) {
   reset(el, hol == null);
   if (hol == null) return el.append(h('h2', 'Holidays'), h('p', 'Checking the calendar…'));
   if (hol instanceof Error) {
-    return el.append(h('p', hol.kind === 'place' ? "Couldn't work out the country just now." : "Couldn't reach the holiday calendar just now."));
+    return el.append(h('h2', 'Holidays'), h('p', hol.kind === 'place' ? "Couldn't work out the country just now." : "Couldn't reach the holiday calendar just now."));
   }
   if (!hol.supported) {
-    return el.append(h('p', countryName ? `No holiday calendar for ${countryName} yet.` : 'No holidays out here.'));
+    return el.append(h('h2', 'Holidays'), h('p', countryName ? `No holiday calendar for ${countryName} yet.` : 'No holidays out here.'));
   }
   el.append(h('h2', 'Holidays'));
   if (hol.today) el.append(holidayLine('Today', hol.today, false));

@@ -29,9 +29,11 @@ function localDate(now, timeZone) {
 export function createSpotController(deps) {
   const { fetchWeather, fetchPlace, fetchLandmarks, fetchHolidays, render, unit, now } = deps;
   let token = 0;
+  let settled = null; // draws feel + facts from the last results; set once they arrive
 
   async function show(spot) {
     const mine = ++token;
+    settled = null;
     const current = () => mine === token;
     const when = now();
 
@@ -66,12 +68,18 @@ export function createSpotController(deps) {
       // A failed lookup says nothing about the terrain, so fall back to coordinates rather than "open water".
       const label = place ? placeLabel(place) : coordLabel(spot);
       const km = nearestPlaceKm(spot, deps.places);
-      const line = feelLine({
-        phase, placeLabel: label, isWater, weather, unit: unit(),
-        nearestTownKm: Number.isFinite(km) ? km : null, nextSunrise: upcoming, now: when,
-      });
-      render.feel(line, phase);
-      render.facts(w.error ?? w.value, sun, unit(), when);
+      // One roll per spot, so a unit change keeps the same wording.
+      const roll = Math.random();
+      const draw = () => {
+        const line = feelLine({
+          phase, placeLabel: label, isWater, weather, unit: unit(),
+          nearestTownKm: Number.isFinite(km) ? km : null, nextSunrise: upcoming, now: when,
+        }, () => roll);
+        render.feel(line, phase);
+        render.facts(w.error ?? w.value, sun, unit(), when);
+      };
+      settled = { token: mine, draw };
+      draw();
     });
 
     const holidaysDone = Promise.all([weatherP, placeP]).then(async ([w, p]) => {
@@ -97,5 +105,10 @@ export function createSpotController(deps) {
     await Promise.all([nearbyDone, mainDone, holidaysDone]);
   }
 
-  return { show };
+  /** Re-draws feel + facts from the last results (e.g. after a unit change). No fetching. */
+  function rerender() {
+    if (settled && settled.token === token) settled.draw();
+  }
+
+  return { show, rerender };
 }

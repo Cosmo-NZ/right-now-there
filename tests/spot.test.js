@@ -78,4 +78,39 @@ describe('createSpotController', () => {
     expect(deps.fetchHolidays).not.toHaveBeenCalled();
     expect(calls.holidays.at(-1)[0]).toBeInstanceOf(Error);
   });
+
+  it('rerender swaps the unit without fetching and keeps the same wording', async () => {
+    let unit = 'C';
+    const rng = vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const { ctrl, calls, deps } = setup({ unit: () => unit });
+    await ctrl.show({ lat: 60, lng: 10 });
+    rng.mockReturnValue(0.99); // a fresh pick would now choose a different template
+    const before = calls.feel.at(-1)[0];
+    const fetches = () => [deps.fetchWeather, deps.fetchPlace, deps.fetchLandmarks, deps.fetchHolidays].map((f) => f.mock.calls.length);
+    const counts = fetches();
+    const nearbyN = calls.nearby.length;
+    unit = 'F';
+    ctrl.rerender();
+    rng.mockRestore();
+    expect(fetches()).toEqual(counts);
+    expect(calls.nearby.length).toBe(nearbyN);
+    const after = calls.feel.at(-1)[0];
+    expect(before).toContain('5°C');
+    expect(after).toContain('41°F');
+    expect(after.replace('41°F', '5°C')).toBe(before);
+    expect(calls.facts.at(-1)[2]).toBe('F');
+    expect(calls.facts.at(-1)[0]).toMatchObject({ tempC: 5 });
+  });
+
+  it('rerender does nothing before the first results or when superseded', async () => {
+    let resolveW;
+    const { ctrl, calls } = setup({ fetchWeather: vi.fn(() => new Promise((r) => (resolveW = r))) });
+    expect(() => ctrl.rerender()).not.toThrow();
+    const p = ctrl.show({ lat: 60, lng: 10 });
+    const n = calls.feel.length;
+    ctrl.rerender();
+    expect(calls.feel.length).toBe(n);
+    resolveW(weather());
+    await p;
+  });
 });

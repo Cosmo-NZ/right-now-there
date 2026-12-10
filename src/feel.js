@@ -45,6 +45,14 @@ const TEMPLATES = {
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
+/** Month (0-11) of a date in the given IANA zone, falling back to UTC. */
+function monthIndex(date, timeZone) {
+  try {
+    if (timeZone) return Number(new Intl.DateTimeFormat('en-US', { timeZone, month: 'numeric' }).format(date)) - 1;
+  } catch { /* unknown zone */ }
+  return date.getUTCMonth();
+}
+
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /**
@@ -56,14 +64,14 @@ export function feelLine(ctx, rng = Math.random) {
   const { phase, placeLabel, isWater, weather, unit, nearestTownKm, nextSunrise } = ctx;
   const options = TEMPLATES[phase] ?? TEMPLATES.morning;
   const idx = Math.min(options.length - 1, Math.floor(rng() * options.length));
-  const parts = [options[idx].replace('{p}', placeLabel)];
+  const parts = [options[idx].replace('{p}', () => placeLabel)];
 
   if (weather) {
     parts.push(`${cap(weatherPhrase(weather.weatherCode))}, ${formatTemp(weather.tempC, unit)}.`);
   }
 
   if (phase === 'polar-night' && nextSunrise) {
-    parts.push(`The sun returns in ${MONTHS[nextSunrise.getUTCMonth()]}.`);
+    parts.push(`The sun returns in ${MONTHS[monthIndex(nextSunrise, weather?.timezone)]}.`);
   } else if (phase === 'midnight-sun') {
     parts.push("The sun won't set tonight.");
   }

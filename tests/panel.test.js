@@ -28,6 +28,17 @@ test('feel sets the line and the phase', () => {
   expect(el.classList.contains('loading')).toBe(false);
 });
 
+test('feel loading keeps its place with a quiet placeholder', () => {
+  renderFeel(el, null, null);
+  expect(el.classList.contains('loading')).toBe(true);
+  const p = el.querySelector('p');
+  expect(p.textContent).toBe('Looking…');
+  expect(p.getAttribute('aria-hidden')).toBe('true');
+  renderFeel(el, 'Dawn in X.', 'dawn');
+  expect(el.textContent).toBe('Dawn in X.');
+  expect(el.querySelector('[aria-hidden]')).toBeNull();
+});
+
 test('facts show temp and sunrise countdown', () => {
   renderFacts(el, weather, { sunrise: mins(160), sunset: mins(500) }, 'C', now);
   expect(el.textContent).toContain('−8°C');
@@ -83,19 +94,19 @@ test('nearby lists landmarks with links and distances', () => {
 
 test('nearby empty fallback', () => {
   renderNearby(el, []);
-  expect(el.textContent).toBe('Nothing notable within 100 km. Just you and the weather.');
+  expect(el.textContent).toBe('NearbyNothing notable within 100 km. Just you and the weather.');
 });
 
 test('nearby error fallback', () => {
   renderNearby(el, new Error('x'));
-  expect(el.textContent).toBe("Couldn't reach Wikipedia just now.");
+  expect(el.textContent).toBe("NearbyCouldn't reach Wikipedia just now.");
 });
 
 test('holidays unsupported', () => {
   renderHolidays(el, { today: null, next: null, supported: false }, null);
-  expect(el.textContent).toBe('No holidays out here.');
+  expect(el.textContent).toBe('HolidaysNo holidays out here.');
   renderHolidays(el, { today: null, next: null, supported: false }, 'Chad');
-  expect(el.textContent).toBe('No holiday calendar for Chad yet.');
+  expect(el.textContent).toBe('HolidaysNo holiday calendar for Chad yet.');
 });
 
 test('holidays today', () => {
@@ -151,5 +162,25 @@ test('holidays shows the country wording for a failed place lookup', () => {
   const err = new Error('place lookup failed');
   err.kind = 'place';
   renderHolidays(el, err, null);
-  expect(el.textContent).toBe("Couldn't work out the country just now.");
+  expect(el.textContent).toBe("HolidaysCouldn't work out the country just now.");
+});
+
+test('nearby and holidays always keep their headings', () => {
+  renderNearby(el, []);
+  expect(el.querySelector('h2').textContent).toBe('Nearby');
+  renderNearby(el, new Error('x'));
+  expect(el.querySelector('h2').textContent).toBe('Nearby');
+  renderHolidays(el, { today: null, next: null, supported: false }, null);
+  expect(el.querySelector('h2').textContent).toBe('Holidays');
+  renderHolidays(el, new Error('x'), null);
+  expect(el.querySelector('h2').textContent).toBe('Holidays');
+  const err = new Error('p'); err.kind = 'place';
+  renderHolidays(el, err, null);
+  expect(el.querySelector('h2').textContent).toBe('Holidays');
+});
+
+test('distances round before choosing the unit', () => {
+  renderNearby(el, [{ title: 'A', distanceM: 999.6, extract: '', url: 'https://x.test/' }]);
+  expect(el.textContent).toContain('1.0 km');
+  expect(el.textContent).not.toContain('1000 m');
 });

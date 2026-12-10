@@ -77,7 +77,7 @@ facts.addEventListener('click', (e) => {
   if (!e.target.closest('[data-unit-toggle]')) return;
   unit = unit === 'C' ? 'F' : 'C';
   try { localStorage.setItem('rnt-unit', unit); } catch { /* ignore */ }
-  if (currentSpot) controller.show(currentSpot).catch((err) => console.error(err));
+  controller.rerender();
 });
 
 $('surprise').addEventListener('click', surprise);
