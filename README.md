@@ -2,6 +2,8 @@
 
 A free, fun static site: spin a detailed globe, click anywhere (or hit "Surprise me"), and a panel tells you what it's like there right now: a feel line, the facts, nearby landmarks and holidays. No server, no API keys, no tracking.
 
+**Try it: [cosmo-nz.github.io/right-now-there](https://cosmo-nz.github.io/right-now-there/)**
+
 ## Run it
 
 ```
