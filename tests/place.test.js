@@ -17,18 +17,23 @@ const tiles = {
 };
 
 let fetchMock;
-function serve(overrides = {}) {
-  const files = { 'geo/countries.json': countries, 'geo/seas.json': seas, ...overrides };
+const TILE_URL = /geo\/towns\/(-?\d+_-?\d+)\.json$/;
+// Unknown URLs get a 404, or with spaFallback a 200 HTML page (Vite dev / SPA hosts), which isn't JSON.
+function serve(overrides = {}, { spaFallback = false } = {}) {
+  const files = { 'geo/countries.json': countries, 'geo/seas.json': seas, 'geo/towns/index.json': Object.keys(tiles), ...overrides };
   fetchMock = vi.fn(async (url) => {
-    const tile = /geo\/towns\/(-?\d+_-?\d+)\.json$/.exec(url);
+    const tile = TILE_URL.exec(url);
     const key = Object.keys(files).find((k) => url.endsWith(k));
     const body = tile ? tiles[tile[1]] : key ? files[key] : undefined;
+    if (body === undefined && spaFallback) {
+      return { ok: true, status: 200, json: async () => JSON.parse('<!doctype html>') };
+    }
     if (body === undefined || body === 500) return { ok: false, status: body === 500 ? 500 : 404, json: async () => ({}) };
     return { ok: true, status: 200, json: async () => body };
   });
   vi.stubGlobal('fetch', fetchMock);
 }
-const tileRequests = () => fetchMock.mock.calls.map(([u]) => u).filter((u) => u.includes('/towns/'));
+const tileRequests = () => fetchMock.mock.calls.map(([u]) => u).filter((u) => TILE_URL.test(u));
 
 beforeEach(() => {
   clearCache();
@@ -54,10 +59,21 @@ test('a town more than 15 km away is ignored', async () => {
   expect(p.countryCode).toBe('NO');
 });
 
-test('a missing tile (404) means no towns, not a failure', async () => {
+test('a tile missing from the manifest is never fetched and means no towns', async () => {
   const p = await fetchPlace({ lat: 62, lng: 12 });
   expect(p.countryCode).toBe('NO');
-  expect(tileRequests()).toEqual([expect.stringMatching(/towns\/60_10\.json$/)]);
+  expect(tileRequests()).toEqual([]);
+});
+
+test('an SPA host answering unknown URLs with HTML still resolves a sea point', async () => {
+  serve({}, { spaFallback: true });
+  const p = await fetchPlace({ lat: 25, lng: -35 });
+  expect(placeLabel(p)).toBe('the Test Sea');
+});
+
+test('a listed tile that is not JSON rejects (broken deploy)', async () => {
+  serve({ 'geo/towns/index.json': ['60_10'] }, { spaFallback: true });
+  await expect(fetchPlace({ lat: 62, lng: 12 })).rejects.toThrow();
 });
 
 test('in a sea polygon: ocean set, no country', async () => {
@@ -89,8 +105,8 @@ test('neighbouring tiles wrap across the antimeridian', async () => {
 });
 
 test('only the own tile is loaded when far from tile edges', async () => {
-  await fetchPlace({ lat: 62.5, lng: 12.5 });
-  expect(tileRequests()).toHaveLength(1);
+  await fetchPlace({ lat: 67.5, lng: 17.5 });
+  expect(tileRequests()).toEqual([expect.stringMatching(/towns\/65_15\.json$/)]);
 });
 
 test('a failed data file rejects', async () => {

@@ -1,5 +1,6 @@
-// Builds the offline place data in public/geo/ (see README "Regenerating the geo data"):
+// Builds the offline place data in public/geo/ (see README "Regenerating the bundled data"):
 //   towns/<lat>_<lng>.json  5° tiles of GeoNames towns, [[lat, lng, name, countryCode], …]
+//   towns/index.json        keys of the tiles that exist (the client only requests listed tiles)
 //   countries.json          Natural Earth 1:50m admin-0, [[ISO alpha-2, [encoded ring, …]], …]
 //   seas.json               Natural Earth 1:50m marine polys, [[name, [encoded ring, …]], …], smallest first
 // Inputs: scripts/cities1000.txt and scripts/naturalearth/*.geojson.
@@ -54,6 +55,9 @@ for (const [key, list] of tiles) {
   total += Buffer.byteLength(json);
   if (Buffer.byteLength(json) > biggest[1]) biggest = [key, Buffer.byteLength(json)];
 }
+const index = JSON.stringify([...tiles.keys()].sort());
+writeFileSync(`${outDir}towns/index.json`, index);
+console.log(`towns/index.json: ${kb(Buffer.byteLength(index))}`);
 console.log(`towns: ${towns} in ${tiles.size} tiles, ${kb(total)} total, largest ${biggest[0]} ${kb(biggest[1])}`);
 
 // --- shapes ---

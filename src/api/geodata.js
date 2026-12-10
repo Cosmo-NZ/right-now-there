@@ -18,12 +18,18 @@ export const loadCountries = (opts) => loadShapes('countries.json', opts);
 /** Marine shapes labelled with sea/ocean names, most specific first. */
 export const loadSeas = (opts) => loadShapes('seas.json', opts);
 
-/** Towns in one tile; a missing tile (404) has none. @returns {Promise<Town[]>} */
+/**
+ * Keys of the town tiles that exist. Only listed tiles are requested: a missing file can't be
+ * told apart from an SPA host's HTML fallback, so the client never relies on a 404.
+ * @returns {Promise<Set<string>>}
+ */
+export async function loadTownIndex(opts) {
+  const raw = await getJson(url('towns/index.json'), opts);
+  if (!prepared.has(raw)) prepared.set(raw, new Set(raw));
+  return prepared.get(raw);
+}
+
+/** Towns in one listed tile; any failure (including a non-JSON reply) rejects. @returns {Promise<Town[]>} */
 export async function loadTownTile(key, opts) {
-  try {
-    return (await getJson(url(`towns/${key}.json`), opts)) ?? [];
-  } catch (e) {
-    if (e?.status === 404) return [];
-    throw e;
-  }
+  return (await getJson(url(`towns/${key}.json`), opts)) ?? [];
 }

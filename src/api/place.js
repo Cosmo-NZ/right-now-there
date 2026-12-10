@@ -1,7 +1,7 @@
 import { haversineKm } from '../geo.js';
 import { wrapLng } from '../hash.js';
 import { findContaining } from '../polygon.js';
-import { loadCountries, loadSeas, loadTownTile } from './geodata.js';
+import { loadCountries, loadSeas, loadTownIndex, loadTownTile } from './geodata.js';
 
 /** @typedef {import('../hash.js').Spot} Spot */
 /** @typedef {{name:string|null, region:string|null, country:string|null, countryCode:string|null, ocean:string|null}} Place */
@@ -46,10 +46,8 @@ function countryName(code) {
 export async function fetchPlace({ lat, lng }, opts = {}) {
   let x = wrapLng(lng);
   if (x >= 180) x -= 360;
-  const [tiles, countries] = await Promise.all([
-    Promise.all(townTiles(lat, x).map((k) => loadTownTile(k, opts))),
-    loadCountries(opts),
-  ]);
+  const [index, countries] = await Promise.all([loadTownIndex(opts), loadCountries(opts)]);
+  const tiles = await Promise.all(townTiles(lat, x).filter((k) => index.has(k)).map((k) => loadTownTile(k, opts)));
 
   let town = null;
   let best = TOWN_KM;
