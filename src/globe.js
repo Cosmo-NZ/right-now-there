@@ -1,6 +1,10 @@
 import * as maplibregl from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { wrapLng } from './hash.js';
+
+// maplibre-gl v6 ships its worker as a separate module; Vite must bundle and emit it.
+maplibregl.setWorkerUrl(workerUrl);
 
 /** @typedef {import('./hash.js').Spot} Spot */
 
