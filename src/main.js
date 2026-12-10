@@ -26,9 +26,10 @@ let unit = readUnit();
 let places = [];
 let currentSpot = null;
 
-const globe = createGlobe($('globe'), (spot) => {
-  location.hash = formatHash(spot);
-});
+// A pick acts on the exact point, then records it in the address bar. The link keeps
+// 2 decimals (~1 km), so when zoomed in, many clicks round to the current hash and
+// would never fire hashchange if the hash drove the update.
+const globe = createGlobe($('globe'), (spot) => goTo(spot));
 
 initSheet(panel);
 
@@ -48,16 +49,28 @@ const controller = createSpotController({
   now: () => new Date(),
 });
 
-function sync() {
-  const spot = parseHash(location.hash);
-  if (!spot) return;
+function show(spot) {
   currentSpot = spot;
   globe.flyTo(spot);
   controller.show(spot).catch((err) => console.error(err));
 }
 
+function goTo(spot) {
+  show(spot);
+  const hash = formatHash(spot);
+  if (location.hash !== hash) history.pushState(null, '', hash);
+}
+
+// Address bar changed by the visitor (typed, pasted link, back/forward).
+function sync() {
+  const spot = parseHash(location.hash);
+  if (!spot) return;
+  if (currentSpot && formatHash(currentSpot) === location.hash) return; // already showing it
+  show(spot);
+}
+
 function surprise() {
-  location.hash = formatHash(pickSurpriseSpot(places));
+  goTo(pickSurpriseSpot(places));
 }
 
 facts.addEventListener('click', (e) => {
@@ -69,6 +82,7 @@ facts.addEventListener('click', (e) => {
 
 $('surprise').addEventListener('click', surprise);
 window.addEventListener('hashchange', sync);
+window.addEventListener('popstate', sync);
 
 (async () => {
   try {
@@ -77,5 +91,5 @@ window.addEventListener('hashchange', sync);
     places = [];
   }
   if (parseHash(location.hash)) sync();
-  else surprise(); // sets the hash; hashchange then runs sync
+  else surprise();
 })();
