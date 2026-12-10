@@ -1,0 +1,5 @@
+html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+#app { display: flex; height: 100%; }
+#globe { flex: 1; min-width: 0; }
+#panel { width: 340px; overflow-y: auto; padding: 1rem; box-sizing: border-box; background: #fff; }
+#panel footer { font-size: 0.75rem; color: #666; }
