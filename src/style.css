@@ -1,6 +1,6 @@
 :root {
   --bg: #0b0f17;
-  --panel-bg: rgba(14, 19, 30, 0.94);
+  --panel-bg: rgb(14, 19, 30);
   --text: #e6e9ef;
   --muted: #8a93a6;
   --rule: rgba(255, 255, 255, 0.08);
@@ -144,6 +144,7 @@ html, body {
   #globe { position: absolute; inset: 0; }
   #panel {
     position: fixed;
+    z-index: 10;
     left: 0;
     right: 0;
     bottom: 0;
@@ -157,6 +158,8 @@ html, body {
     transition: height 0.3s ease, box-shadow 0.8s ease;
   }
   #panel.expanded { height: 85vh; }
+  /* The sheet covers the bottom of the map, so keep the required attribution at the top. */
+  .maplibregl-ctrl-bottom-right { bottom: auto; top: 0; }
   .sheet-handle {
     display: block;
     flex: none;
