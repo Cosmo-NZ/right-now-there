@@ -24,8 +24,10 @@ export async function fetchHolidays(countryCode, localDate) {
   const year = Number(localDate.slice(0, 4));
   const list = await loadYear(year, countryCode);
   if (!Array.isArray(list)) return none;
-  const sorted = (l) => l.slice().sort((a, b) => a.date.localeCompare(b.date));
-  const today = list.find((h) => h.date === localDate);
+  // Nager.Date flags regional holidays with global:false; only nationwide ones count.
+  const national = list.filter((h) => h.global !== false);
+  const sorted = (l) => l.filter((h) => h.global !== false).slice().sort((a, b) => a.date.localeCompare(b.date));
+  const today = national.find((h) => h.date === localDate);
   let next = sorted(list).find((h) => h.date > localDate);
   if (!next) {
     const following = await loadYear(year + 1, countryCode);

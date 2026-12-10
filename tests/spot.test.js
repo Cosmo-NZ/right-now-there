@@ -68,4 +68,14 @@ describe('createSpotController', () => {
     await ctrl.show({ lat: 1.87, lng: -157.4 });
     expect(deps.fetchHolidays).toHaveBeenCalledWith('KI', '2026-12-11');
   });
+
+  it('a failed place lookup is not described as open water and skips holidays', async () => {
+    const { ctrl, calls, deps } = setup({ fetchPlace: vi.fn(async () => { throw new Error('down'); }) });
+    await ctrl.show({ lat: 69.6543, lng: 18.9567 });
+    const line = calls.feel.at(-1)[0];
+    expect(line).not.toMatch(/open water/i);
+    expect(line).toContain('69.65°N, 18.96°E');
+    expect(deps.fetchHolidays).not.toHaveBeenCalled();
+    expect(calls.holidays.at(-1)[0]).toBeInstanceOf(Error);
+  });
 });

@@ -7,6 +7,10 @@
   --accent: #6fb3d2;
 }
 
+/* Lightened accent for text on the dark panel (>= 4.5:1 in every phase); raw --accent stays for borders/decoration.
+   Declared on body so it resolves against the phase's --accent, not :root's. */
+body { --accent-text: color-mix(in srgb, var(--accent) 55%, white); }
+
 /* One accent per sun phase at the chosen spot. */
 body[data-phase='night'] { --accent: #4a6fa5; }
 body[data-phase='dawn'],
@@ -61,14 +65,14 @@ html, body {
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 #panel section p { margin: 0 0 0.35rem; line-height: 1.45; }
 #panel section + section { border-top: 1px solid var(--rule); padding-top: 1rem; }
 #panel section:empty { display: none; }
 
-#panel a { color: var(--accent); text-decoration: none; }
+#panel a { color: var(--accent-text); text-decoration: none; }
 #panel a:hover, #panel a:focus-visible { text-decoration: underline; }
 
 #surprise {

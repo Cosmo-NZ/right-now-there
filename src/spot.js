@@ -7,6 +7,10 @@ import { placeLabel } from './api/place.js';
 /** @typedef {import('./hash.js').Spot} Spot */
 
 const settle = (p) => p.then((value) => ({ value }), (error) => ({ error: error instanceof Error ? error : new Error(String(error)) }));
+/** Coordinates like "69.65°N, 18.96°E", used when the place lookup failed. */
+function coordLabel({ lat, lng }) {
+  return `${Math.abs(lat).toFixed(2)}°${lat < 0 ? 'S' : 'N'}, ${Math.abs(lng).toFixed(2)}°${lng < 0 ? 'W' : 'E'}`;
+}
 const validDate = (d) => (d instanceof Date && !isNaN(d) ? d : null);
 
 function localDate(now, timeZone) {
@@ -59,7 +63,8 @@ export function createSpotController(deps) {
       const place = p.error ? null : p.value;
       // Water = place lookup succeeded and found no country. A failed lookup is not assumed to be water.
       const isWater = !!place && !place.countryCode;
-      const label = placeLabel(place ?? {});
+      // A failed lookup says nothing about the terrain, so fall back to coordinates rather than "open water".
+      const label = place ? placeLabel(place) : coordLabel(spot);
       const km = nearestPlaceKm(spot, deps.places);
       const line = feelLine({
         phase, placeLabel: label, isWater, weather, unit: unit(),
@@ -74,6 +79,13 @@ export function createSpotController(deps) {
       const place = p.error ? null : p.value;
       const date = localDate(when, w.error ? 'UTC' : w.value.timezone);
       let result;
+      if (p.error) {
+        // Without a place we don't know the country; don't pretend it's ocean.
+        const err = new Error('place lookup failed');
+        err.kind = 'place';
+        if (current()) render.holidays(err, null);
+        return;
+      }
       try {
         result = await fetchHolidays(place?.countryCode ?? null, date);
       } catch (e) {

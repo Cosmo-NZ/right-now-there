@@ -13,7 +13,34 @@ function reset(el, loading) {
   el.classList.toggle('loading', loading);
 }
 
-export function formatLocalTime(now, timeZone) {
+function offsetLabel(seconds) {
+  if (!seconds) return 'UTC';
+  const abs = Math.abs(Math.round(seconds / 60));
+  const hh = Math.floor(abs / 60);
+  const mm = abs % 60;
+  return `UTC${seconds < 0 ? '−' : '+'}${hh}${mm ? `:${String(mm).padStart(2, '0')}` : ''}`;
+}
+
+function formatFromOffset(now, utcOffsetSeconds) {
+  const shifted = new Date(now.getTime() + utcOffsetSeconds * 1000);
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short',
+  }).formatToParts(shifted);
+  const get = (type) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('hour')}:${get('minute')} ${get('weekday')} · ${offsetLabel(utcOffsetSeconds)}`;
+}
+
+/** Falls back to utcOffsetSeconds when the browser doesn't know the time zone. */
+export function formatLocalTime(now, timeZone, utcOffsetSeconds) {
+  try {
+    return formatInZone(now, timeZone);
+  } catch (err) {
+    if (err instanceof RangeError && Number.isFinite(utcOffsetSeconds)) return formatFromOffset(now, utcOffsetSeconds);
+    throw err;
+  }
+}
+
+function formatInZone(now, timeZone) {
   const parts = new Intl.DateTimeFormat('en-GB', {
     timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'short', timeZoneName: 'shortOffset',
   }).formatToParts(now);
@@ -56,7 +83,7 @@ export function renderFacts(el, weather, sun, unit, now) {
   } else if (weather instanceof Error) {
     el.append(h('p', "Couldn't reach the weather just now."));
   } else {
-    el.append(h('p', formatLocalTime(now, weather.timezone), 'local-time'));
+    el.append(h('p', formatLocalTime(now, weather.timezone, weather.utcOffsetSeconds), 'local-time'));
     const temp = h('p', `${formatTemp(weather.tempC, unit)}, ${weatherPhrase(weather.weatherCode)} `, 'conditions');
     const toggle = h('button', unit === 'F' ? '°C' : '°F', 'unit-toggle');
     toggle.type = 'button';
@@ -110,7 +137,9 @@ function holidayLine(prefix, holiday, withDate) {
 export function renderHolidays(el, hol, countryName) {
   reset(el, hol == null);
   if (hol == null) return el.append(h('h2', 'Holidays'), h('p', 'Checking the calendar…'));
-  if (hol instanceof Error) return el.append(h('p', "Couldn't reach the holiday calendar just now."));
+  if (hol instanceof Error) {
+    return el.append(h('p', hol.kind === 'place' ? "Couldn't work out the country just now." : "Couldn't reach the holiday calendar just now."));
+  }
   if (!hol.supported) {
     return el.append(h('p', countryName ? `No holiday calendar for ${countryName} yet.` : 'No holidays out here.'));
   }

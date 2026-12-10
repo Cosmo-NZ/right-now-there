@@ -139,3 +139,17 @@ test('sheet handle toggles expanded', () => {
   handle.click();
   expect(panel.classList.contains('expanded')).toBe(false);
 });
+
+test('formatLocalTime falls back to the UTC offset for an unknown zone', () => {
+  const t = new Date('2026-12-10T00:00:00Z');
+  expect(formatLocalTime(t, 'Mars/Olympus', 20700)).toBe('05:45 Thu · UTC+5:45');
+  expect(formatLocalTime(t, 'Mars/Olympus', -18000)).toBe('19:00 Wed · UTC−5');
+  expect(formatLocalTime(t, 'Mars/Olympus', 0)).toBe('00:00 Thu · UTC');
+});
+
+test('holidays shows the country wording for a failed place lookup', () => {
+  const err = new Error('place lookup failed');
+  err.kind = 'place';
+  renderHolidays(el, err, null);
+  expect(el.textContent).toBe("Couldn't work out the country just now.");
+});

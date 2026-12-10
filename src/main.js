@@ -53,7 +53,7 @@ function sync() {
   if (!spot) return;
   currentSpot = spot;
   globe.flyTo(spot);
-  controller.show(spot);
+  controller.show(spot).catch((err) => console.error(err));
 }
 
 function surprise() {
@@ -64,7 +64,7 @@ facts.addEventListener('click', (e) => {
   if (!e.target.closest('[data-unit-toggle]')) return;
   unit = unit === 'C' ? 'F' : 'C';
   try { localStorage.setItem('rnt-unit', unit); } catch { /* ignore */ }
-  if (currentSpot) controller.show(currentSpot);
+  if (currentSpot) controller.show(currentSpot).catch((err) => console.error(err));
 });
 
 $('surprise').addEventListener('click', surprise);

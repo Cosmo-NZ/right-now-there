@@ -46,3 +46,14 @@ test('other errors propagate', async () => {
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 500, json: async () => ({}) })));
   await expect(fetchHolidays('NO', '2026-12-10')).rejects.toThrow();
 });
+
+test('regional holidays are not national: skipped for today and next', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => ok([
+    { ...h('2026-12-10', 'Regional'), global: false, counties: ['NO-03'] },
+    { ...h('2026-12-12', 'RegionalNext'), global: false },
+    { ...h('2026-12-25', 'National'), global: true },
+  ])));
+  const r = await fetchHolidays('NO', '2026-12-10');
+  expect(r.today).toBeNull();
+  expect(r.next.localName).toBe('National');
+});
