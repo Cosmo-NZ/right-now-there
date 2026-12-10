@@ -49,9 +49,19 @@ const controller = createSpotController({
   now: () => new Date(),
 });
 
+// On phones the panel is a bottom sheet over the map; on desktop it sits beside it.
+const sheetHeight = () => (matchMedia('(max-width: 720px)').matches ? panel.offsetHeight : 0);
+panel.addEventListener('transitionend', (e) => {
+  if (e.target === panel && e.propertyName === 'height') globe.setBottomPadding(sheetHeight());
+});
+panel.querySelector('.sheet-handle')?.addEventListener('click', () => {
+  // With reduced motion the height snaps and no transitionend fires.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) globe.setBottomPadding(sheetHeight());
+});
+
 function show(spot) {
   currentSpot = spot;
-  globe.flyTo(spot);
+  globe.flyTo(spot, sheetHeight());
   controller.show(spot).catch((err) => console.error(err));
 }
 
