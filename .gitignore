@@ -2,3 +2,4 @@
 node_modules
 dist
 scripts/cities1000.*
+scripts/naturalearth/

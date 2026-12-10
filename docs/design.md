@@ -53,7 +53,7 @@ A small, free public website for fun: a window into any corner of the world, rig
 | Globe and map | MapLibre GL JS (globe view) + OpenFreeMap vector tiles | Free, no key |
 | Weather, local time zone, sunrise/sunset | Open-Meteo forecast API (`timezone=auto`) | Free, no key; gives the time zone and UTC offset too |
 | Phase of the sun (night, dawn, golden hour…) | SunCalc library, computed in the browser | Works at sea and near the poles |
-| Place name and country | BigDataCloud free reverse geocoding for browser use | Free, no key; also names oceans. *Builder: confirm it covers the ocean and Antarctica.* |
+| Place name and country | Offline lookup in bundled data: GeoNames towns (5° tiles, nearest within 15 km), Natural Earth countries and marine polygons | No network service; names oceans and seas; Antarctica is AQ |
 | Nearby landmarks | Wikipedia GeoSearch (10 km radius) | Fallback for remote spots: the nearest items with coordinates from Wikidata, wider radius |
 | Holidays | Nager.Date public holidays API | Free, no key, by country code |
 | "Surprise me" places | Bundled list of populated places (GeoNames, towns of 1,000+ people), lightly trimmed | Works offline |

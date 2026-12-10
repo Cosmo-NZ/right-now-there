@@ -10,16 +10,21 @@ npm i && npm run dev
 
 Other scripts: `npm test`, `npm run build` (output in `dist/`, uses relative paths so it works from any sub-path), `npm run preview`.
 
-## Regenerating `places.json`
+## Regenerating the bundled data
 
-The "Surprise me" town list comes from GeoNames:
+`public/places.json` ("Surprise me" towns) and `public/geo/` (offline place lookup: town tiles, countries, seas) are built from GeoNames and Natural Earth. The downloads are git-ignored.
 
 ```
 cd scripts
 curl -O https://download.geonames.org/export/dump/cities1000.zip
 unzip cities1000.zip
-cd ..
+mkdir -p naturalearth && cd naturalearth
+for f in ne_50m_admin_0_countries ne_50m_geography_marine_polys; do
+  curl -LO "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/$f.geojson"
+done
+cd ../..
 node scripts/build-places.mjs
+node scripts/build-geo.mjs
 ```
 
 ## Data sources and licences
@@ -27,7 +32,7 @@ node scripts/build-places.mjs
 - Map data: © OpenStreetMap contributors (ODbL)
 - Map tiles: OpenFreeMap (OpenMapTiles schema)
 - Weather: Open-Meteo (CC BY 4.0)
-- Place names: BigDataCloud free client-side reverse geocoding
 - Landmarks: Wikipedia / Wikidata (CC BY-SA / CC0)
 - Holidays: Nager.Date (MIT)
 - Towns: GeoNames cities1000 (CC BY 4.0)
+- Countries and seas: Natural Earth 1:50m admin-0 countries and marine polygons (public domain)
